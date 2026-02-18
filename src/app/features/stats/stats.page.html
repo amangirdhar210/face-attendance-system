@@ -1,0 +1,70 @@
+<div class="stats-container">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>User Attendance Statistics</mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      @if (users().length > 0) {
+        <mat-form-field appearance="outline" class="user-select">
+          <mat-label>Select User</mat-label>
+          <mat-select [value]="selectedUser()" (selectionChange)="selectUser($event.value)">
+            @for (user of users(); track user.user_id) {
+              <mat-option [value]="user.user_id">
+                {{ user.display_name }} ({{ user.user_id }})
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        @if (loading()) {
+          <div class="loading">
+            <mat-spinner></mat-spinner>
+          </div>
+        } @else if (stats()) {
+          <div class="summary">
+            <h3>{{ stats()!.display_name }}</h3>
+            <p class="total-days">
+              Total Days Present: <strong>{{ stats()!.total_days_present }}</strong>
+            </p>
+          </div>
+
+          @if (stats()!.attendance_records.length > 0) {
+            <table mat-table [dataSource]="stats()!.attendance_records" class="attendance-table">
+              <ng-container matColumnDef="date">
+                <th mat-header-cell *matHeaderCellDef>Date</th>
+                <td mat-cell *matCellDef="let record">{{ record.date }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="first_scan">
+                <th mat-header-cell *matHeaderCellDef>First Scan</th>
+                <td mat-cell *matCellDef="let record">
+                  {{ record.first_scan_at | date: 'short' }}
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="last_scan">
+                <th mat-header-cell *matHeaderCellDef>Last Scan</th>
+                <td mat-cell *matCellDef="let record">
+                  {{ record.last_scan_at | date: 'short' }}
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="scan_count">
+                <th mat-header-cell *matHeaderCellDef>Scan Count</th>
+                <td mat-cell *matCellDef="let record">{{ record.scan_count }}</td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+            </table>
+          } @else {
+            <p class="no-data">No attendance records found.</p>
+          }
+        }
+      } @else {
+        <p class="no-data">No users found. Please create users first.</p>
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

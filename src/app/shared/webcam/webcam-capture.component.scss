@@ -1,0 +1,36 @@
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+video {
+  width: 100%;
+  max-height: 320px;
+  background: #111;
+  border-radius: 8px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.captured img {
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.error {
+  margin-top: 8px;
+  color: #b00020;
+}
+
+.label {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+

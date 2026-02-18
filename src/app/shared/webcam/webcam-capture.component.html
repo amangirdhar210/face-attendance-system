@@ -1,0 +1,27 @@
+<mat-card>
+  <mat-card-content>
+    <div class="grid">
+      <div class="preview">
+        <video #video playsinline muted></video>
+        @if (error()) {
+          <div class="error">{{ error() }}</div>
+        }
+      </div>
+
+      <div class="actions">
+        <button mat-raised-button color="primary" (click)="capture()" [disabled]="!isStreaming()">
+          Capture
+        </button>
+        <button mat-button (click)="clearCapture()" [disabled]="!hasCapture()">Clear</button>
+      </div>
+
+      @if (captured()) {
+        <div class="captured">
+          <div class="label">Captured</div>
+          <img [src]="captured()!.previewUrl" alt="Captured image preview" />
+        </div>
+      }
+    </div>
+  </mat-card-content>
+</mat-card>
+

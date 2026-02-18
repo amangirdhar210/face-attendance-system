@@ -4,11 +4,38 @@
 
 .sidenav {
   width: 240px;
+  display: flex;
+  flex-direction: column;
 }
 
 .sidenav-header {
   padding: 16px;
   font-weight: 600;
+  font-size: 1.125rem;
+}
+
+.sidenav-footer {
+  margin-top: auto;
+  padding: 16px;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+
+  .user-info {
+    margin-bottom: 12px;
+    
+    p {
+      margin: 4px 0;
+    }
+
+    .role {
+      color: #666;
+      font-size: 0.875rem;
+      text-transform: capitalize;
+    }
+  }
+
+  .logout-button {
+    width: 100%;
+  }
 }
 
 .title {

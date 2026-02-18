@@ -1,0 +1,39 @@
+<mat-card>
+  <mat-card-title>Users</mat-card-title>
+  <mat-card-content>
+    <div class="row">
+      <mat-form-field appearance="outline">
+        <mat-label>User ID</mat-label>
+        <input matInput [formControl]="userId" placeholder="e.g. emp001" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Display name</mat-label>
+        <input matInput [formControl]="displayName" placeholder="e.g. Alex" />
+      </mat-form-field>
+
+      <button mat-raised-button color="primary" (click)="create()" [disabled]="loading()">
+        Create
+      </button>
+      <button mat-button (click)="refresh()" [disabled]="loading()">Refresh</button>
+    </div>
+
+    <mat-nav-list>
+      @for (u of users(); track u.user_id) {
+        <mat-list-item>
+          <div matListItemTitle>{{ u.display_name }}</div>
+          <div matListItemLine>{{ u.user_id }}</div>
+          <button mat-icon-button (click)="viewStats(u.user_id)" matListItemMeta>
+            <mat-icon>bar_chart</mat-icon>
+          </button>
+          <button mat-icon-button (click)="deleteUser(u.user_id, u.display_name)" matListItemMeta color="warn">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </mat-list-item>
+      } @empty {
+        <div class="empty">No users yet.</div>
+      }
+    </mat-nav-list>
+  </mat-card-content>
+</mat-card>
+

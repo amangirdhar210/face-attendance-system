@@ -1,0 +1,107 @@
+<mat-card>
+  <mat-card-title>Attendance Scanning</mat-card-title>
+  <mat-card-content>
+    <div class="mode-toggle">
+      <h3>Scanning Mode:</h3>
+      <button 
+        mat-raised-button 
+        [color]="useDateBased() ? 'primary' : 'basic'"
+        (click)="useDateBased.set(true)">
+        Date-Based (Daily)
+      </button>
+      <button 
+        mat-raised-button 
+        [color]="!useDateBased() ? 'primary' : 'basic'"
+        (click)="useDateBased.set(false)">
+        Session-Based
+      </button>
+    </div>
+
+    @if (!useDateBased()) {
+      <div class="row">
+        <mat-form-field appearance="outline">
+          <mat-label>Session name</mat-label>
+          <input matInput [formControl]="sessionName" />
+        </mat-form-field>
+
+        @if (!session()) {
+          <button mat-raised-button color="primary" (click)="startSession()" [disabled]="busy()">
+            Start session
+          </button>
+        } @else {
+          <button mat-raised-button color="warn" (click)="endSession()" [disabled]="busy()">
+            End session
+          </button>
+        }
+
+        @if (busy()) {
+          <mat-spinner diameter="24"></mat-spinner>
+        }
+      </div>
+
+      @if (session()) {
+        <div class="meta">
+          <b>Session ID</b>: {{ session()!.session_id }}
+        </div>
+      }
+    } @else {
+      <div class="daily-info">
+        <p>📅 Scanning attendance for: <strong>{{ Date.now() | date: 'fullDate' }}</strong></p>
+      </div>
+    }
+
+    <div class="scan-section">
+      <app-webcam-capture />
+      <button 
+        mat-raised-button 
+        color="accent" 
+        (click)="scan()" 
+        [disabled]="busy() || (!useDateBased() && !session())"
+        class="scan-button">
+        @if (busy()) {
+          <mat-spinner diameter="20"></mat-spinner>
+          Scanning...
+        } @else {
+          📸 Scan Face
+        }
+      </button>
+    </div>
+
+    <h3>Recent Scans</h3>
+    <mat-nav-list>
+      @if (useDateBased()) {
+        @for (s of dailyScans(); track s.snapshot_s3_key) {
+          <a mat-list-item>
+            <div matListItemTitle>
+              {{ s.matched_user_id ?? 'unknown' }}
+              @if (s.confidence !== null) { ({{ (s.confidence * 100).toFixed(1) }}%) }
+              @if (s.is_first_scan_today) { 
+                <span class="badge">First scan today</span>
+              }
+            </div>
+            <div matListItemLine>
+              {{ s.attendance_marked ? '✓ Marked' : '⏱ Cooldown' }} • {{ s.occurred_at | date: 'short' }}
+            </div>
+          </a>
+        } @empty {
+          <div class="empty">No scans yet today.</div>
+        }
+      } @else {
+        @for (s of scans(); track s.snapshot_s3_key) {
+          <a mat-list-item>
+            <div matListItemTitle>
+              {{ s.matched_user_id ?? 'unknown' }}
+              @if (s.confidence !== null) { ({{ (s.confidence * 100).toFixed(1) }}%) }
+            </div>
+            <div matListItemLine>
+              {{ s.attendance_marked ? '✓ Marked' : '⏱ Cooldown' }} • {{ s.occurred_at | date: 'short' }}
+            </div>
+          </a>
+        } @empty {
+          <div class="empty">No scans yet.</div>
+        }
+      }
+    </mat-nav-list>
+  </mat-card-content>
+</mat-card>
+

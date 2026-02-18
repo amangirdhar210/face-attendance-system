@@ -1,0 +1,37 @@
+<mat-card>
+  <mat-card-title>Enrollment</mat-card-title>
+  <mat-card-content>
+    <div class="row">
+      <mat-form-field appearance="outline">
+        <mat-label>User</mat-label>
+        <mat-select [formControl]="userId">
+          @for (u of users(); track u.user_id) {
+            <mat-option [value]="u.user_id">{{ u.display_name }} ({{ u.user_id }})</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <button mat-raised-button color="primary" (click)="enroll()" [disabled]="loading()">
+        Enroll
+      </button>
+
+      <button mat-button (click)="refreshUsers()" [disabled]="loading()">Refresh users</button>
+
+      @if (loading()) {
+        <mat-spinner diameter="24"></mat-spinner>
+      }
+    </div>
+
+    <app-webcam-capture />
+
+    @if (result()) {
+      <div class="result">
+        <div class="label">Enrolled</div>
+        <div><b>User</b>: {{ result()!.user_id }}</div>
+        <div><b>Embedding ID</b>: {{ result()!.embedding_id }}</div>
+        <div><b>S3 key</b>: {{ result()!.enrollment_image_s3_key }}</div>
+      </div>
+    }
+  </mat-card-content>
+</mat-card>
+
